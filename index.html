@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CalculaRD - Herramientas y Calculadoras Financieras de República Dominicana</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0284c7',
+              600: '#0369a1',
+              700: '#075985',
+              900: '#0c4a6e',
+            },
+            rdred: '#CE1126',
+            rdblue: '#002D62'
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.05);
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.3);
+      border-radius: 3px;
+    }
+    .dark .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.2);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-200">
+
+  <!-- ENCABEZADO -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-4">
+        
+        <!-- LOGO -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchCalc('salario')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-700 via-blue-600 to-red-600 flex items-center justify-center text-white font-black text-xl shadow-md shadow-blue-500/20">
+            RD
+          </div>
+          <div>
+            <span class="text-xl font-black tracking-tight text-slate-900 dark:text-white">Calcula<span class="text-red-600 dark:text-red-500">RD</span></span>
+            <span class="hidden sm:inline-block text-xs font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 ml-2">2027</span>
+          </div>
+        </div>
+
+        <!-- BUSCADOR INSTANTÁNEO -->
+        <div class="flex-1 max-w-md relative hidden md:block">
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input type="text" id="searchInput" oninput="handleSearch()" placeholder="Buscar herramienta (ej: ITBIS, Salario, Prestaciones, Préstamo)..." 
+              class="w-full pl-9 pr-4 py-2 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white placeholder-slate-400 transition-all">
+          </div>
+          <!-- RESULTADOS BUSCADOR -->
+          <div id="searchResults" class="hidden absolute left-0 right-0 top-full mt-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden z-50">
+          </div>
+        </div>
+
+        <!-- CONTROLES Y MODO OSCURO -->
+        <div class="flex items-center gap-2">
+          <button id="themeToggle" onclick="toggleDarkMode()" aria-label="Cambiar Tema" class="p-2.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors">
+            <i class="fa-solid fa-sun text-amber-500 hidden dark:block text-lg"></i>
+            <i class="fa-solid fa-moon text-slate-700 block dark:hidden text-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- BUSCADOR MÓVIL -->
+    <div class="px-4 pb-3 md:hidden">
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+        <input type="text" id="searchInputMobile" oninput="handleSearchMobile()" placeholder="Buscar herramienta..." 
+          class="w-full pl-9 pr-4 py-2 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
+      </div>
+      <div id="searchResultsMobile" class="hidden absolute left-4 right-4 top-full mt-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden z-50"></div>
+    </div>
+  </header>
+
+  <!-- SECCIÓN PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    
+    <!-- BANNER PRESENTACIÓN -->
+    <section class="text-center space-y-3 max-w-3xl mx-auto">
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+        Calculadoras Financieras para <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-red-600">República Dominicana</span>
+      </h1>
+      <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base">
+        Herramientas precisas, actualizadas con la legislación dominicana 2027 (DGII, TSS y Código de Trabajo). Rápidas, gratuitas y fáciles de usar.
+      </p>
+    </section>
+
+    <!-- NAVEGACIÓN POR TARJETAS / TABS -->
+    <nav class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+      
+      <button onclick="switchCalc('salario')" id="nav-salario" class="calc-tab active-tab flex flex-col items-center p-4 rounded-2xl border transition-all text-center group bg-white dark:bg-slate-900 border-blue-500 shadow-md ring-2 ring-blue-500/20">
+        <div class="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl mb-2 group-hover:scale-110 transition-transform">
+          <i class="fa-solid fa-wallet"></i>
+        </div>
+        <span class="font-bold text-sm text-slate-900 dark:text-white">Salario Neto</span>
+        <span class="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">TSS, ISR y Neto</span>
+      </button>
+
+      <button onclick="switchCalc('prestaciones')" id="nav-prestaciones" class="calc-tab flex flex-col items-center p-4 rounded-2xl border transition-all text-center group bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700">
+        <div class="w-12 h-12 rounded-xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl mb-2 group-hover:scale-110 transition-transform">
+          <i class="fa-solid fa-briefcase"></i>
+        </div>
+        <span class="font-bold text-sm text-slate-900 dark:text-white">Prestaciones Laborales RD</span>
+        <span class="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">Cesantía y Preaviso</span>
+      </button>
+
+      <button onclick="switchCalc('itbis')" id="nav-itbis" class="calc-tab flex flex-col items-center p-4 rounded-2xl border transition-all text-center group bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700">
+        <div class="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl mb-2 group-hover:scale-110 transition-transform">
+          <i class="fa-solid fa-receipt"></i>
+        </div>
+        <span class="font-bold text-sm text-slate-900 dark:text-white">ITBIS y Propina</span>
+        <span class="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">18% e inclusión 10%</span>
+      </button>
+
+      <button onclick="switchCalc('prestamo')" id="nav-prestamo" class="calc-tab flex flex-col items-center p-4 rounded-2xl border transition-all text-center group bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700">
+        <div class="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xl mb-2 group-hover:scale-110 transition-transform">
+          <i class="fa-solid fa-calculator"></i>
+        </div>
+        <span class="font-bold text-sm text-slate-900 dark:text-white">Préstamos RD</span>
+        <span class="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">Cuotas y Amortización</span>
+      </button>
+
+      <button onclick="switchCalc('combustible')" id="nav-combustible" class="calc-tab flex flex-col items-center p-4 rounded-2xl border transition-all text-center group bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700">
+        <div class="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl mb-2 group-hover:scale-110 transition-transform">
+          <i class="fa-solid fa-gas-pump"></i>
+        </div>
+        <span class="font-bold text-sm text-slate-900 dark:text-white">Combustible Viaje</span>
+        <span class="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">Costo por pasajero</span>
+      </button>
+
+    </nav>
+
+    <!-- CONTENEDOR DE CALCULADORAS -->
+    <div class="space-y-12">
+      
+      <!-- CALCULADORA 1: SALARIO NETO -->
+      <section id="calc-salario" class="calc-card grid md:grid-cols-12 gap-8 items-start">
+        <!-- FORMULARIO & RESULTADOS -->
+        <div class="md:col-span-12 lg:col-span-7 bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl space-y-6">
+          <div class="flex items-center gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="p-3 bg-blue-100 dark:bg-blue-950 text-blue-600 rounded-2xl">
+              <i class="fa-solid fa-wallet text-2xl"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-slate-900 dark:text-white">Calculadora de Salario Neto RD</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Deducciones de TSS (AFP 2.87%, SFS 3.04%) e ISR DGII</p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                Salario Mensual Bruto (RD$)
+              </label>
+              <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-slate-400">RD$</span>
+                <input type="number" id="salarioInput" value="45000" min="0" step="500" oninput="calcularSalario()" 
+                  class="w-full pl-14 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all">
+              </div>
+            </div>
+
+            <!-- DESGLOSE DE RESULTADOS -->
+            <div class="bg-slate-50 dark:bg-slate-800/50 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-slate-600 dark:text-slate-400">Descuento AFP (2.87%):</span>
+                <span id="resAFP" class="font-bold text-red-500">-RD$ 0.00</span>
+              </div>
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-slate-600 dark:text-slate-400">Descuento SFS (3.04%):</span>
+                <span id="resSFS" class="font-bold text-red-500">-RD$ 0.00</span>
+              </div>
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-slate-600 dark:text-slate-400">Retención ISR (DGII):</span>
+                <span id="resISR" class="font-bold text-red-500">-RD$ 0.00</span>
+              </div>
+              <div class="border-t border-slate-200 dark:border-slate-700 pt-3 flex justify-between items-center">
+                <span class="font-bold text-slate-900 dark:text-white">Salario Neto Mensual:</span>
+                <span id="resNetoMensual" class="text-2xl font-black text-emerald-600 dark:text-emerald-400">RD$ 0.00</span>
+              </div>
+              <div class="flex justify-between items-center text-sm pt-1">
+                <span class="text-slate-600 dark:text-slate-400 font-medium">Pago Quincenal Estimado:</span>
+                <span id="resNetoQuincenal" class="font-bold text-blue-600 dark:text-blue-400">RD$ 0.00</span>
+              </div>
+            </div>
+
+            <!-- BOTONES DE ACCIÓN -->
+            <div class="grid grid-cols-2 gap-3 pt-2">
+              <button onclick="shareWhatsApp('salario')" class="flex items-center justify-center gap-2 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-sm transition-all shadow-md shadow-emerald-600/20">
+                <i class="fa-brands fa-whatsapp text-lg"></i> Compartir
+              </button>
+              <button onclick="copyResult('salario')" class="flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white rounded-xl font-semibold text-sm transition-all">
+                <i class="fa-regular fa-copy"></i> Copiar
+              </button>
+            </div>
+
+            <!-- ESPACIOS PUBLICITARIOS ADAPTATIVOS (WEB vs APP) -->
+            <div class="mt-6 p-4 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-100/50 dark:bg-slate-800/30 text-center">
+              <!-- Google AdSense (Web) -->
+              <div class="espacio-anuncio-adsense">
+                <span class="text-xs font-medium text-slate-400 dark:text-slate-500 block uppercase tracking-wider mb-1">Espacio Publicitario (AdSense Web)</span>
+                <div class="h-16 flex items-center justify-center text-xs text-slate-400 italic">Anuncio Adaptable AdSense</div>
+              </div>
+              <!-- Google AdMob (App Móvil) -->
+              <div class="espacio-anuncio-admob hidden">
+                <span class="text-xs font-medium text-slate-400 dark:text-slate-500 block uppercase tracking-wider mb-1">Espacio Publicitario (AdMob SDK)</span>
+                <div class="h-16 flex items-center justify-center text-xs text-slate-400 italic">Banner Nativo / AdMob</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCIÓN EDUCATIVA SEO -->
+        <div class="md:col-span-12 lg:col-span-5 space-y-6">
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-graduation-cap text-blue-500"></i> ¿Cómo se calcula el Salario Neto en RD?
+            </h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              En la República Dominicana, el salario bruto está sujeto a retenciones de la Ley 87-01 de Seguridad Social y al Impuesto Sobre la Renta (ISR) estipulado por la DGII.
+            </p>
+            
+            <div class="space-y-3 text-xs">
+              <div class="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl">
+                <p class="font-bold text-slate-800 dark:text-slate-200">1. AFP (Fondo de Pensiones)</p>
+                <p class="text-slate-600 dark:text-slate-400">Se descuenta el <strong>2.87%</strong> del salario bruto computable.</p>
+              </div>
+              <div class="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl">
+                <p class="font-bold text-slate-800 dark:text-slate-200">2. SFS (Seguro Familiar de Salud)</p>
+                <p class="text-slate-600 dark:text-slate-400">Se descuenta el <strong>3.04%</strong> del salario bruto computable.</p>
+              </div>
+              <div class="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl">
+                <p class="font-bold text-slate-800 dark:text-slate-200">3. Escala ISR Vigente DGII 2027</p>
+                <p class="text-slate-600 dark:text-slate-400 mb-1">Se aplica sobre el salario imponible (Salario Bruto - AFP - SFS):</p>
+                <ul class="list-disc pl-4 space-y-0.5 text-slate-500 dark:text-slate-400">
+                  <li><strong>Hasta RD$ 416,220.00 anual (RD$ 34,685.00 mensual):</strong> Exento (0%)</li>
+                  <li><strong>De RD$ 416,220.01 a 624,329.00:</strong> 15% del excedente de RD$ 416,220.01</li>
+                  <li><strong>De RD$ 624,329.01 a 867,123.00:</strong> RD$ 31,216.00 + 20% del excedente de RD$ 624,329.01</li>
+                  <li><strong>Más de RD$ 867,123.01:</strong> RD$ 79,776.00 + 25% del excedente de RD$ 867,123.01</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="border-t border-slate-100 dark:border-slate-800 pt-3">
+              <h4 class="font-semibold text-xs text-slate-800 dark:text-slate-200 mb-1">Ejemplo Práctico en RD$:</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-400">
+                Para un salario de <strong>RD$ 45,000.00</strong>:<br>
+                • AFP (2.87%): RD$ 1,291.50<br>
+                • SFS (3.04%): RD$ 1,368.00<br>
+                • Imponible ISR: RD$ 42,340.50<br>
+                • Retención ISR: ~RD$ 1,148.33<br>
+                • <strong>Neto a Cobrar: ~RD$ 41,192.17</strong>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALCULADORA 2: PRESTACIONES LABORALES RD -->
+      <section id="calc-prestaciones" class="calc-card hidden grid md:grid-cols-12 gap-8 items-start">
+        <div class="md:col-span-12 lg:col-span-7 bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl space-y-6">
+          <div class="flex items-center gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="p-3 bg-indigo-100 dark:bg-indigo-950 text-indigo-600 rounded-2xl">
+              <i class="fa-solid fa-briefcase text-2xl"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-slate-900 dark:text-white">Calculadora de Prestaciones Laborales RD (2027)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Preaviso, Auxilio de Cesantía, Vacaciones y Salario de Navidad (Código de Trabajo RD)</p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <!-- TIPO DE ENTRADA (MESES O FECHAS) -->
+            <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+              <button onclick="setPrestMode('fechas')" id="btnPrestFechas" class="py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white transition-all">
+                Ingresar por Fechas
+              </button>
+              <button onclick="setPrestMode('meses')" id="btnPrestMeses" class="py-2 text-xs font-bold rounded-lg text-slate-500 dark:text-slate-400 transition-all">
+                Ingresar por Meses Trabajados
+              </button>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                Salario Mensual Bruto (RD$)
+              </label>
+              <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-slate-400">RD$</span>
+                <input type="number" id="prestSalario" value="35000" min="0" step="500" oninput="calcularPrestaciones()" 
+                  class="w-full pl-14 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all">
+              </div>
+            </div>
+
+            <!-- OPCIÓN MESES TRABAJADOS -->
+            <div id="containerPrestMeses" class="hidden">
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Tiempo Trabajado (Meses Totales)
+              </label>
+              <input type="number" id="prestMesesInput" value="12" min="1" max="600" step="1" oninput="calcularPrestaciones()" 
+                class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl font-semibold text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+
+            <!-- FECHAS INGRESO Y SALIDA -->
+            <div id="containerPrestFechas" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Fecha de Ingreso
+                </label>
+                <input type="date" id="prestFechaIngreso" onchange="calcularPrestaciones()" 
+                  class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl font-semibold text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Fecha de Salida
+                </label>
+                <input type="date" id="prestFechaSalida" onchange="calcularPrestaciones()" 
+                  class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl font-semibold text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              </div>
+            </div>
+
+            <!-- OPCIONES / CONDICIONES -->
+            <div class="space-y-2 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+              <div class="flex items-center gap-3">
+                <input type="checkbox" id="chkPreavisoTrabajado" onchange="calcularPrestaciones()" class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+                <label for="chkPreavisoTrabajado" class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+                  ¿El preaviso fue omitido por el empleador? (Si se marca, el empleador debe pagarlo)
+                </label>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <input type="checkbox" id="chkVacacionesTomadas" onchange="calcularPrestaciones()" class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+                <label for="chkVacacionesTomadas" class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+                  ¿Ya disfrutó/cobró las vacaciones del último año?
+                </label>
+              </div>
+            </div>
+
+            <!-- TIEMPO TRABAJADO DETALLE -->
+            <div class="text-xs text-slate-600 dark:text-slate-400 bg-indigo-50 dark:bg-indigo-950/40 p-3 rounded-xl flex items-center justify-between border border-indigo-100 dark:border-indigo-900">
+              <span>Tiempo de Trabajo Computado:</span>
+              <span id="resPrestTiempo" class="font-bold text-indigo-700 dark:text-indigo-300">0 años, 0 meses, 0 días</span>
+            </div>
+
+            <!-- DESGLOSE RESULTADOS PRESTACIONES -->
+            <div class="bg-slate-50 dark:bg-slate-800/50 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-slate-600 dark:text-slate-400">Salario Diario Promedio (÷ 23.83):</span>
+                <span id="resPrestSalarioDiario" class="font-bold text-slate-800 dark:text-slate-200">RD$ 0.00</span>
+              </div>
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-slate-600 dark:text-slate-400">Monto Preaviso (<span id="diasPreaviso">0</span> días):</span>
+                <span id="resPrestPreaviso" class="font-bold text-slate-800 dark:text-slate-200">RD$ 0.00</span>
+              </div>
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-slate-600 dark:text-slate-400">Auxilio de Cesantía (<span id="diasCesantia">0</span> días):</span>
+                <span id="resPrestCesantia" class="font-bold text-slate-800 dark:text-slate-200">RD$ 0.00</span>
+              </div>
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-slate-600 dark:text-slate-400">Vacaciones Proporcionales (<span id="diasVacaciones">0</span> días):</span>
+                <span id="resPrestVacaciones" class="font-bold text-slate-800 dark:text-slate-200">RD$ 0.00</span>
+              </div>
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-slate-600 dark:text-slate-400">Salario de Navidad (Regalía Pascual):</span>
+                <span id="resPrestNavidad" class="font-bold text-slate-800 dark:text-slate-200">RD$ 0.00</span>
+              </div>
+              <div class="border-t border-slate-200 dark:border-slate-700 pt-3 flex justify-between items-center">
+                <span class="font-bold text-slate-900 dark:text-white">Total Prestaciones Estimadas:</span>
+                <span id="resPrestTotal" class="text-2xl font-black text-indigo-600 dark:text-indigo-400">RD$ 0.00</span>
+              </div>
+            </div>
+
+            <!-- BOTONES DE ACCIÓN -->
+            <div class="grid grid-cols-2 gap-3 pt-2">
+              <button onclick="shareWhatsApp('prestaciones')" class="flex items-center justify-center gap-2 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-sm transition-all shadow-md shadow-emerald-600/20">
+                <i class="fa-brands fa-whatsapp text-lg"></i> Compartir
+              </button>
+              <button onclick="copyResult('prestaciones')" class="flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white rounded-xl font-semibold text-sm transition-all">
+                <i class="fa-regular fa-copy"></i> Copiar
+              </button>
+            </div>
+
+            <!-- ESPACIOS PUBLICITARIOS ADAPTATIVOS (WEB vs APP) -->
+            <div class="mt-6 p-4 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-100/50 dark:bg-slate-800/30 text-center">
+              <div class="espacio-anuncio-adsense">
+                <span class="text-xs font-medium text-slate-400 dark:text-slate-500 block uppercase tracking-wider mb-1">Espacio Publicitario (AdSense Web)</span>
+                <div class="h-16 flex items-center justify-center text-xs text-slate-400 italic">Anuncio Adaptable AdSense</div>
+              </div>
+              <div class="espacio-anuncio-admob hidden">
+                <span class="text-xs font-medium text-slate-400 dark:text-slate-500 block uppercase tracking-wider mb-1">Espacio Publicitario (AdMob SDK)</span>
+                <div class="h-16 flex items-center justify-center text-xs text-slate-400 italic">Banner Nativo / AdMob</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCIÓN EDUCATIVA SEO -->
+        <div class="md:col-span-12 lg:col-span-5 space-y-6">
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-scale-balanced text-indigo-500"></i> ¿Cómo funcionan las Prestaciones Laborales en RD?
+            </h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              El Código de Trabajo de la República Dominicana (Ley 16-92) establece los derechos económicos del trabajador en caso de desahucio por el empleador:
+            </p>
+
+            <div class="space-y-3 text-xs">
+              <div class="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl">
+                <p class="font-bold text-slate-800 dark:text-slate-200">1. Salario Diario Promedio</p>
+                <p class="text-slate-600 dark:text-slate-400">Se obtiene dividiendo el salario mensual ordinario entre <strong>23.83</strong> (divisor oficial reglamentado).</p>
+              </div>
+              <div class="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl">
+                <p class="font-bold text-slate-800 dark:text-slate-200">2. Preaviso (Art. 76)</p>
+                <p class="text-slate-600 dark:text-slate-400">• 3 a 6 meses: 6 días | 6 a 12 meses: 13 días<br>• Más de 1 año: 28 días por año laborado.</p>
+              </div>
+              <div class="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl">
+                <p class="font-bold text-slate-800 dark:text-slate-200">3. Auxilio de Cesantía (Art. 80)</p>
+                <p class="text-slate-600 dark:text-slate-400">• 3 a 6 meses: 6 días | 6 a 12 meses: 13 días<br>• 1 a 5 años: 21 días por año<br>• Más de 5 años: 23 días por año.</p>
+              </div>
+              <div class="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl">
+                <p class="font-bold text-slate-800 dark:text-slate-200">4. Regalía / Salario de Navidad (Art. 219)</p>
+                <p class="text-slate-600 dark:text-slate-400">Duodécima parte (1/12) de los salarios ordinarios devengados por el trabajador durante el año calendario en curso.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALCULADORA 3: ITBIS & PROPINA -->
+      <section id="calc-itbis" class="calc-card hidden grid md:grid-cols-12 gap-8 items-start">
+        <div class="md:col-span-12 lg:col-span-7 bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl space-y-6">
+          <div class="flex items-center gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="p-3 bg-emerald-100 dark:bg-emerald-950 text-emerald-600 rounded-2xl">
+              <i class="fa-solid fa-receipt text-2xl"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-slate-900 dark:text-white">Calculadora de ITBIS 18% y Propina Legal</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Calcular o desglosar ITBIS (18%) y Propina de ley (10%)</p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <!-- OPCIÓN DE MODO -->
+            <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+              <button onclick="setItbisMode('sumar')" id="btnItbisSumar" class="py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white transition-all">
+                Sumar ITBIS a Monto
+              </button>
+              <button onclick="setItbisMode('desglosar')" id="btnItbisDesglosar" class="py-2 text-xs font-bold rounded-lg text-slate-500 dark:text-slate-400 transition-all">
+                Desglosar ITBIS Incluido
+              </button>
+            </div>
+
+            <div>
+              <label id="lblItbisMonto" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                Subtotal (Monto sin ITBIS en RD$)
+              </label>
+              <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-slate-400">RD$</span>
+                <input type="number" id="itbisMontoInput" value="1000" min="0" step="10" oninput="calcularITBIS()" 
+                  class="w-full pl-14 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all">
+              </div>
+            </div>
+
+            <!-- OPCIÓN PROPINA LEGAL -->
+            <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+              <input type="checkbox" id="chkPropina" onchange="calcularITBIS()" checked class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500">
+              <label for="chkPropina" class="text-sm font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+                Incluir Propina Legal del 10% (Restaurantes/Hoteles)
+              </label>
+            </div>
+
+            <!-- DESGLOSE RESULTADOS -->
+            <div class="bg-slate-50 dark:bg-slate-800/50 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-slate-600 dark:text-slate-400">Subtotal Neto:</span>
+                <span id="resItbisSubtotal" class="font-bold text-slate-800 dark:text-slate-200">RD$ 0.00</span>
+              </div>
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-slate-600 dark:text-slate-400">Monto ITBIS (18%):</span>
+                <span id="resItbisMonto" class="font-bold text-emerald-600 dark:text-emerald-400">RD$ 0.00</span>
+              </div>
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-slate-600 dark:text-slate-400">Propina Legal (10%):</span>
+                <span id="resItbisPropina" class="font-bold text-amber-500">RD$ 0.00</span>
+              </div>
+              <div class="border-t border-slate-200 dark:border-slate-700 pt-3 flex justify-between items-center">
+                <span class="font-bold text-slate-900 dark:text-white">Total a Pagar / Factura:</span>
+                <span id="resItbisTotal" class="text-2xl font-black text-emerald-600 dark:text-emerald-400">RD$ 0.00</span>
+              </div>
+            </div>
+
+            <!-- BOTONES -->
+            <div class="grid grid-cols-2 gap-3 pt-2">
+              <button onclick="shareWhatsApp('itbis')" class="flex items-center justify-center gap-2 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-sm transition-all shadow-md shadow-emerald-600/20">
+                <i class="fa-brands fa-whatsapp text-lg"></i> Compartir
+              </button>
+              <button onclick="copyResult('itbis')" class="flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white rounded-xl font-semibold text-sm transition-all">
+                <i class="fa-regular fa-copy"></i> Copiar
+              </button>
+            </div>
+
+            <!-- ESPACIOS PUBLICITARIOS ADAPTATIVOS (WEB vs APP) -->
+            <div class="mt-6 p-4 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-100/50 dark:bg-slate-800/30 text-center">
+              <div class="espacio-anuncio-adsense">
+                <span class="text-xs font-medium text-slate-400 dark:text-slate-500 block uppercase tracking-wider mb-1">Espacio Publicitario (AdSense Web)</span>
+                <div class="h-16 flex items-center justify-center text-xs text-slate-400 italic">Anuncio Adaptable AdSense</div>
+              </div>
+              <div class="espacio-anuncio-admob hidden">
+                <span class="text-xs font-medium text-slate-400 dark:text-slate-500 block uppercase tracking-wider mb-1">Espacio Publicitario (AdMob SDK)</span>
+                <div class="h-16 flex items-center justify-center text-xs text-slate-400 italic">Banner Nativo / AdMob</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCIÓN EDUCATIVA -->
+        <div class="md:col-span-12 lg:col-span-5 space-y-6">
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-circle-info text-emerald-500"></i> ¿Cómo funciona el ITBIS y la Propina Legal?
+            </h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              El <strong>ITBIS</strong> (Impuesto a la Transferencia de Bienes Industrializados y Servicios) es la tasa impositiva general del 18% aplicada en la RD.
+            </p>
+            <div class="space-y-3 text-xs">
+              <div class="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl">
+                <p class="font-bold text-slate-800 dark:text-slate-200">Fórmula para Desglosar ITBIS (Extraer):</p>
+                <p class="font-mono text-emerald-600 dark:text-emerald-400">Subtotal = Total Factura / 1.18</p>
+                <p class="text-slate-500 mt-1">ITBIS = Total Factura - Subtotal</p>
+              </div>
+              <div class="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl">
+                <p class="font-bold text-slate-800 dark:text-slate-200">Ley 5432 - Propina de Ley 10%:</p>
+                <p class="text-slate-600 dark:text-slate-400">Aplica obligatoriamente en consumos dentro de restaurantes, bares y hoteles. Se calcula sobre el subtotal consumido (sin ITBIS).</p>
+              </div>
+            </div>
+            <div class="border-t border-slate-100 dark:border-slate-800 pt-3">
+              <h4 class="font-semibold text-xs text-slate-800 dark:text-slate-200 mb-1">Ejemplo de Consumo de RD$ 1,000.00:</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-400">
+                • Subtotal: RD$ 1,000.00<br>
+                • ITBIS 18%: RD$ 180.00<br>
+                • Propina 10%: RD$ 100.00<br>
+                • <strong>Total a pagar: RD$ 1,280.00</strong>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALCULADORA 4: PRÉSTAMOS -->
+      <section id="calc-prestamo" class="calc-card hidden grid md:grid-cols-12 gap-8 items-start">
+        <div class="md:col-span-12 lg:col-span-7 bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl space-y-6">
+          <div class="flex items-center gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="p-3 bg-purple-100 dark:bg-purple-950 text-purple-600 rounded-2xl">
+              <i class="fa-solid fa-calculator text-2xl"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-slate-900 dark:text-white">Calculadora de Préstamos y Cuotas</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Estimador de amortización bancaria y financiera en RD</p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Monto del Préstamo (RD$)
+                </label>
+                <input type="number" id="prestamoMonto" value="200000" min="1000" step="5000" oninput="calcularPrestamo()" 
+                  class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl font-semibold text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:outline-none">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Tasa Anual (%)
+                </label>
+                <input type="number" id="prestamoTasa" value="18" min="0.1" max="100" step="0.5" oninput="calcularPrestamo()" 
+                  class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl font-semibold text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:outline-none">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Plazo (Meses)
+                </label>
+                <input type="number" id="prestamoPlazo" value="24" min="1" max="360" step="1" oninput="calcularPrestamo()" 
+                  class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl font-semibold text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:outline-none">
+              </div>
+            </div>
+
+            <!-- RESULTADOS -->
+            <div class="bg-slate-50 dark:bg-slate-800/50 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-700 pb-3">
+                <span class="font-bold text-slate-900 dark:text-white text-sm">Cuota Mensual Fija:</span>
+                <span id="resPrestamoCuota" class="text-2xl font-black text-purple-600 dark:text-purple-400">RD$ 0.00</span>
+              </div>
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-slate-600 dark:text-slate-400">Total Intereses a Pagar:</span>
+                <span id="resPrestamoIntereses" class="font-bold text-amber-500">RD$ 0.00</span>
+              </div>
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-slate-600 dark:text-slate-400">Monto Total Pagado:</span>
+                <span id="resPrestamoTotal" class="font-bold text-slate-800 dark:text-slate-200">RD$ 0.00</span>
+              </div>
+            </div>
+
+            <!-- TABLA DE AMORTIZACIÓN RÁPIDA -->
+            <div class="space-y-2">
+              <div class="flex justify-between items-center">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Tabla de Amortización</h4>
+                <span class="text-xs text-slate-400" id="amortizacionInfo">Mostrando pagos</span>
+              </div>
+              <div class="max-h-56 overflow-y-auto custom-scrollbar rounded-xl border border-slate-200 dark:border-slate-800">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 sticky top-0">
+                    <tr>
+                      <th class="p-2">#</th>
+                      <th class="p-2">Cuota</th>
+                      <th class="p-2">Interés</th>
+                      <th class="p-2">Capital</th>
+                      <th class="p-2">Balance</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaAmortizacion" class="divide-y divide-slate-100 dark:divide-slate-800">
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- BOTONES ACCIÓN -->
+            <div class="grid grid-cols-2 gap-3 pt-2">
+              <button onclick="shareWhatsApp('prestamo')" class="flex items-center justify-center gap-2 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-sm transition-all shadow-md shadow-emerald-600/20">
+                <i class="fa-brands fa-whatsapp text-lg"></i> Compartir
+              </button>
+              <button onclick="copyResult('prestamo')" class="flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white rounded-xl font-semibold text-sm transition-all">
+                <i class="fa-regular fa-copy"></i> Copiar
+              </button>
+            </div>
+
+            <!-- ESPACIOS PUBLICITARIOS ADAPTATIVOS (WEB vs APP) -->
+            <div class="mt-6 p-4 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-100/50 dark:bg-slate-800/30 text-center">
+              <div class="espacio-anuncio-adsense">
+                <span class="text-xs font-medium text-slate-400 dark:text-slate-500 block uppercase tracking-wider mb-1">Espacio Publicitario (AdSense Web)</span>
+                <div class="h-16 flex items-center justify-center text-xs text-slate-400 italic">Anuncio Adaptable AdSense</div>
+              </div>
+              <div class="espacio-anuncio-admob hidden">
+                <span class="text-xs font-medium text-slate-400 dark:text-slate-500 block uppercase tracking-wider mb-1">Espacio Publicitario (AdMob SDK)</span>
+                <div class="h-16 flex items-center justify-center text-xs text-slate-400 italic">Banner Nativo / AdMob</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCIÓN EDUCATIVA -->
+        <div class="md:col-span-12 lg:col-span-5 space-y-6">
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-chart-line text-purple-500"></i> ¿Cómo se calcula la cuota de un préstamo en RD?
+            </h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              El sistema bancario dominicano utiliza comúnmente el sistema de amortización francés (cuota fija constante).
+            </p>
+            <div class="space-y-3 text-xs">
+              <div class="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl">
+                <p class="font-bold text-slate-800 dark:text-slate-200">Fórmula de Cuota Fija (Francés):</p>
+                <p class="font-mono text-purple-600 dark:text-purple-400 text-xs">C = P * [ i(1+i)^n ] / [ (1+i)^n - 1 ]</p>
+                <p class="text-slate-500 text-xs mt-1">Donde P = Monto, i = Tasa mensual (Anual/12), n = Meses.</p>
+              </div>
+            </div>
+            <div class="border-t border-slate-100 dark:border-slate-800 pt-3">
+              <h4 class="font-semibold text-xs text-slate-800 dark:text-slate-200 mb-1">Ejemplo Práctico:</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-400">
+                • Préstamo: RD$ 200,000.00<br>
+                • Tasa: 18% Anual (1.5% mensual)<br>
+                • Plazo: 24 Meses<br>
+                • <strong>Cuota mensual aprox.: RD$ 9,984.76</strong>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALCULADORA 5: COMBUSTIBLE VIAJE -->
+      <section id="calc-combustible" class="calc-card hidden grid md:grid-cols-12 gap-8 items-start">
+        <div class="md:col-span-12 lg:col-span-7 bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl space-y-6">
+          <div class="flex items-center gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="p-3 bg-amber-100 dark:bg-amber-950 text-amber-600 rounded-2xl">
+              <i class="fa-solid fa-gas-pump text-2xl"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-slate-900 dark:text-white">Calculadora de Combustible por Viaje RD</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Calcula gasto de viaje en vehículos y división entre amigos o pasajeros</p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Distancia Total (Kilómetros)
+                </label>
+                <input type="number" id="combDistancia" value="155" min="1" step="5" oninput="calcularCombustible()" 
+                  class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl font-semibold text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Rendimiento Vehículo (Km / Galón)
+                </label>
+                <input type="number" id="combRendimiento" value="35" min="1" step="1" oninput="calcularCombustible()" 
+                  class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl font-semibold text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Precio del Galón (RD$)
+                </label>
+                <input type="number" id="combPrecioGalon" value="290.10" min="1" step="0.5" oninput="calcularCombustible()" 
+                  class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl font-semibold text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Cantidad de Pasajeros
+                </label>
+                <input type="number" id="combPasajeros" value="4" min="1" max="50" step="1" oninput="calcularCombustible()" 
+                  class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl font-semibold text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+              </div>
+            </div>
+
+            <!-- RESULTADOS -->
+            <div class="bg-slate-50 dark:bg-slate-800/50 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-slate-600 dark:text-slate-400">Galones Estimados Necesarios:</span>
+                <span id="resCombGalones" class="font-bold text-amber-500">0.00 Galones</span>
+              </div>
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-slate-600 dark:text-slate-400">Costo Total del Viaje:</span>
+                <span id="resCombTotal" class="font-bold text-slate-900 dark:text-white">RD$ 0.00</span>
+              </div>
+              <div class="border-t border-slate-200 dark:border-slate-700 pt-3 flex justify-between items-center">
+                <span class="font-bold text-slate-900 dark:text-white">Costo por Pasajero:</span>
+                <span id="resCombPorPersona" class="text-2xl font-black text-amber-600 dark:text-amber-400">RD$ 0.00</span>
+              </div>
+            </div>
+
+            <!-- BOTONES -->
+            <div class="grid grid-cols-2 gap-3 pt-2">
+              <button onclick="shareWhatsApp('combustible')" class="flex items-center justify-center gap-2 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-sm transition-all shadow-md shadow-emerald-600/20">
+                <i class="fa-brands fa-whatsapp text-lg"></i> Compartir
+              </button>
+              <button onclick="copyResult('combustible')" class="flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white rounded-xl font-semibold text-sm transition-all">
+                <i class="fa-regular fa-copy"></i> Copiar
+              </button>
+            </div>
+
+            <!-- ESPACIOS PUBLICITARIOS ADAPTATIVOS (WEB vs APP) -->
+            <div class="mt-6 p-4 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-100/50 dark:bg-slate-800/30 text-center">
+              <div class="espacio-anuncio-adsense">
+                <span class="text-xs font-medium text-slate-400 dark:text-slate-500 block uppercase tracking-wider mb-1">Espacio Publicitario (AdSense Web)</span>
+                <div class="h-16 flex items-center justify-center text-xs text-slate-400 italic">Anuncio Adaptable AdSense</div>
+              </div>
+              <div class="espacio-anuncio-admob hidden">
+                <span class="text-xs font-medium text-slate-400 dark:text-slate-500 block uppercase tracking-wider mb-1">Espacio Publicitario (AdMob SDK)</span>
+                <div class="h-16 flex items-center justify-center text-xs text-slate-400 italic">Banner Nativo / AdMob</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCIÓN EDUCATIVA -->
+        <div class="md:col-span-12 lg:col-span-5 space-y-6">
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-car text-amber-500"></i> ¿Cómo estimar el presupuesto de viaje in RD?
+            </h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Ideal para planificar viajes desde Santo Domingo hacia Las Terrenas, Punta Cana, Santiago o Barahona compartiendo combustible.
+            </p>
+            <div class="space-y-3 text-xs">
+              <div class="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl">
+                <p class="font-bold text-slate-800 dark:text-slate-200">Fórmula de Combustible:</p>
+                <p class="font-mono text-amber-600 dark:text-amber-400">Galones = Distancia / Rendimiento</p>
+                <p class="font-mono text-amber-600 dark:text-amber-400">Costo Total = Galones * Precio por Galón</p>
+              </div>
+            </div>
+            <div class="border-t border-slate-100 dark:border-slate-800 pt-3">
+              <h4 class="font-semibold text-xs text-slate-800 dark:text-slate-200 mb-1">Ejemplo Práctico (Santo Domingo a Las Terrenas ~155 KM):</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-400">
+                • Distancia: 155 km<br>
+                • Rendimiento: 35 km/galón<br>
+                • Galones consumidos: ~4.43 galones<br>
+                • Precio Gasolina: RD$ 290.10<br>
+                • Costo total: RD$ 1,284.70<br>
+                • <strong>4 personas dividen: RD$ 321.17 c/u</strong>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- PIE DE PÁGINA (FOOTER) -->
+  <footer class="mt-auto bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+        
+        <div class="flex items-center gap-2">
+          <div class="w-6 h-6 rounded bg-gradient-to-tr from-blue-600 to-red-600 flex items-center justify-center text-white font-bold text-xs">RD</div>
+          <span class="font-semibold text-slate-700 dark:text-slate-300">CalculaRD © 2027</span>
+          <span>• Todos los derechos reservados.</span>
+        </div>
+
+        <div class="flex flex-wrap gap-4 font-medium">
+          <button onclick="openModal('privacidad')" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Política de Privacidad</button>
+          <button onclick="openModal('terminos')" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Términos y Condiciones</button>
+          <button onclick="openModal('contacto')" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Contacto</button>
+        </div>
+
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODALES LEGALES Y CONTACTO -->
+  
+  <!-- MODAL POLÍTICA PRIVACIDAD -->
+  <div id="modal-privacidad" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 max-w-2xl w-full rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 max-h-[85vh] overflow-y-auto custom-scrollbar">
+      <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Política de Privacidad</h3>
+        <button onclick="closeModal('privacidad')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="text-xs leading-relaxed text-slate-600 dark:text-slate-400 space-y-3">
+        <p>En <strong>CalculaRD</strong>, nos tomamos muy en serio la privacidad de nuestros usuarios. Todos los datos ingresados en nuestras calculadoras se procesan de forma local en su dispositivo y no se almacenan en servidores externos.</p>
+        <h4 class="font-bold text-slate-800 dark:text-slate-200 text-sm">Cookies y Google AdSense</h4>
+        <p>Este sitio web utiliza cookies para mejorar la experiencia del usuario y mostrar anuncios personalizados mediante Google AdSense y redes publicitarias compatibles. Proveedores de terceros, incluido Google, utilizan cookies para mostrar anuncios basados en las visitas anteriores del usuario a este o a otros sitios web.</p>
+        <p>Los usuarios pueden inhabilitar la publicidad personalizada dirigiéndose a la Configuración de anuncios de Google o mediante plataformas de gestión de privacidad.</p>
+      </div>
+      <div class="text-right pt-2">
+        <button onclick="closeModal('privacidad')" class="px-5 py-2 bg-slate-800 dark:bg-slate-700 text-white rounded-xl text-xs font-bold">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TÉRMINOS Y CONDICIONES -->
+  <div id="modal-terminos" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 max-w-2xl w-full rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 max-h-[85vh] overflow-y-auto custom-scrollbar">
+      <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Términos y Condiciones</h3>
+        <button onclick="closeModal('terminos')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="text-xs leading-relaxed text-slate-600 dark:text-slate-400 space-y-3">
+        <p>Las calculadoras provistas en <strong>CalculaRD</strong> son herramientas informativas orientativas basadas en la legislación y normas vigentes en la República Dominicana para 2027 (TSS, DGII, Código de Trabajo Ley 16-92).</p>
+        <p>CalculaRD no se hace responsable por discrepancias contables oficiales o decisiones financieras tomadas basadas en los cálculos arrojados. Se recomienda consultar con un contador o asesor financiero certificado para trámites legales o empresariales oficiales.</p>
+      </div>
+      <div class="text-right pt-2">
+        <button onclick="closeModal('terminos')" class="px-5 py-2 bg-slate-800 dark:bg-slate-700 text-white rounded-xl text-xs font-bold">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONTACTO -->
+  <div id="modal-contacto" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 max-w-md w-full rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Contacto</h3>
+        <button onclick="closeModal('contacto')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleContactSubmit(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nombre Completo</label>
+          <input type="text" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Correo Electrónico</label>
+          <input type="email" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Mensaje o Sugerencia</label>
+          <textarea rows="3" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-all">Enviar Mensaje</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIÓN TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300">
+    <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+    <span id="toastMsg">Resultado copiado al portapapeles</span>
+  </div>
+
+  <!-- SCRIPT LÓGICA PRINCIPAL -->
+  <script>
+    // DETECCIÓN INTELIGENTE DE ENTORNO (WEB vs APP MÓVIL EMPAQUETADA)
+    function detectarEntornoAnuncios() {
+      // Detecta Android WebView, iOS WebView, TWA (Trusted Web Activity), Capacitor, Cordova o esquemas personalizados de app móvil
+      const isWebView = (
+        /(iPhone|iPod|iPad).*AppleWebKit(?!.*Safari)/i.test(navigator.userAgent) ||
+        window.navigator.standalone === true ||
+        /Android.*; wv\)/i.test(navigator.userAgent) ||
+        window.Capacitor !== undefined ||
+        window.cordova !== undefined ||
+        document.URL.indexOf('http://localhost') === 0 ||
+        document.URL.indexOf('capacitor://') === 0 ||
+        document.URL.indexOf('file://') === 0
+      );
+
+      const adsenseElements = document.querySelectorAll('.espacio-anuncio-adsense');
+      const admobElements = document.querySelectorAll('.espacio-anuncio-admob');
+
+      if (isWebView) {
+        // Entorno de Aplicación Móvil empaquetada: Ocultar AdSense, mostrar AdMob
+        adsenseElements.forEach(el => el.classList.add('hidden'));
+        admobElements.forEach(el => el.classList.remove('hidden'));
+        console.info("CalculaRD: Entorno de App Móvil detectado (SDK AdMob activado).");
+      } else {
+        // Entorno Web normal: Mostrar AdSense, ocultar AdMob
+        adsenseElements.forEach(el => el.classList.remove('hidden'));
+        admobElements.forEach(el => el.classList.add('hidden'));
+        console.info("CalculaRD: Entorno Web detectado (Google AdSense activado).");
+      }
+    }
+
+    // ESTADO GENERAL Y BUSCADOR
+    const tools = [
+      { id: 'salario', name: 'Calculadora de Salario Neto RD', keywords: ['salario', 'sueldo', 'neto', 'tss', 'afp', 'sfs', 'isr', 'dgii', 'quincenal', 'nominas'] },
+      { id: 'prestaciones', name: 'Calculadora de Prestaciones Laborales RD', keywords: ['prestaciones', 'cesantia', 'preaviso', 'vacaciones', 'regalia', 'navidad', 'liquidacion', 'desahucio', 'trabajo', 'codigo'] },
+      { id: 'itbis', name: 'Calculadora de ITBIS 18% y Propina 10%', keywords: ['itbis', 'impuesto', 'propina', 'factura', 'restaurante', 'desglosar', '18%', '10%'] },
+      { id: 'prestamo', name: 'Calculadora de Préstamos y Cuotas', keywords: ['prestamo', 'credito', 'cuota', 'interes', 'banco', 'amortizacion', 'hipoteca', 'vehiculo'] },
+      { id: 'combustible', name: 'Calculadora de Combustible por Viaje', keywords: ['combustible', 'gasolina', 'gasoil', 'viaje', 'kilometros', 'galon', 'pasajeros', 'peaje'] }
+    ];
+
+    let currentItbisMode = 'sumar';
+    let currentPrestMode = 'fechas';
+
+    // MODO OSCURO TOGGLE
+    function toggleDarkMode() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    // FORMATEADOR DE MONEDA DOMINICANA (RD$)
+    function formatRD(amount) {
+      return 'RD$ ' + Number(amount || 0).toLocaleString('es-DO', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    // CAMBIAR PESTAÑA / CALCULADORA
+    function switchCalc(calcId) {
+      // Ocultar todas las calculadoras
+      document.querySelectorAll('.calc-card').forEach(card => card.classList.add('hidden'));
+      // Mostrar la seleccionada
+      const targetCard = document.getElementById(`calc-${calcId}`);
+      if (targetCard) targetCard.classList.remove('hidden');
+
+      // Actualizar estilos de los tabs
+      document.querySelectorAll('.calc-tab').forEach(tab => {
+        tab.classList.remove('border-blue-500', 'shadow-md', 'ring-2', 'ring-blue-500/20');
+        tab.classList.add('border-slate-200', 'dark:border-slate-800');
+      });
+
+      const activeTab = document.getElementById(`nav-${calcId}`);
+      if (activeTab) {
+        activeTab.classList.remove('border-slate-200', 'dark:border-slate-800');
+        activeTab.classList.add('border-blue-500', 'shadow-md', 'ring-2', 'ring-blue-500/20');
+      }
+
+      // Cerrar resultados de búsqueda si están abiertos
+      document.getElementById('searchResults').classList.add('hidden');
+      document.getElementById('searchResultsMobile').classList.add('hidden');
+    }
+
+    // 1. CALCULADORA SALARIO NETO
+    function calcularSalario() {
+      const bruto = parseFloat(document.getElementById('salarioInput').value) || 0;
+      
+      // Retenciones Ley 87-01: AFP 2.87%, SFS 3.04%
+      const afp = bruto * 0.0287;
+      const sfs = bruto * 0.0304;
+
+      const imponible = bruto - afp - sfs;
+
+      // Escala Anual ISR DGII Vigente 2027:
+      const imponibleAnual = imponible * 12;
+      let isrAnual = 0;
+
+      if (imponibleAnual > 867123.00) {
+        isrAnual = 79776.00 + ((imponibleAnual - 867123.00) * 0.25);
+      } else if (imponibleAnual > 624329.00) {
+        isrAnual = 31216.00 + ((imponibleAnual - 624329.00) * 0.20);
+      } else if (imponibleAnual > 416220.00) {
+        isrAnual = (imponibleAnual - 416220.00) * 0.15;
+      } else {
+        isrAnual = 0;
+      }
+
+      const isrMensual = isrAnual / 12;
+      const netoMensual = bruto - afp - sfs - isrMensual;
+      const netoQuincenal = netoMensual / 2;
+
+      document.getElementById('resAFP').innerText = '-' + formatRD(afp);
+      document.getElementById('resSFS').innerText = '-' + formatRD(sfs);
+      document.getElementById('resISR').innerText = '-' + formatRD(isrMensual);
+      document.getElementById('resNetoMensual').innerText = formatRD(netoMensual);
+      document.getElementById('resNetoQuincenal').innerText = formatRD(netoQuincenal);
+    }
+
+    // 2. CALCULADORA PRESTACIONES LABORALES RD
+    function setPrestMode(mode) {
+      currentPrestMode = mode;
+      const btnFechas = document.getElementById('btnPrestFechas');
+      const btnMeses = document.getElementById('btnPrestMeses');
+      const containerFechas = document.getElementById('containerPrestFechas');
+      const containerMeses = document.getElementById('containerPrestMeses');
+
+      if (mode === 'fechas') {
+        btnFechas.className = "py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white transition-all";
+        btnMeses.className = "py-2 text-xs font-bold rounded-lg text-slate-500 dark:text-slate-400 transition-all";
+        containerFechas.classList.remove('hidden');
+        containerMeses.classList.add('hidden');
+      } else {
+        btnMeses.className = "py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white transition-all";
+        btnFechas.className = "py-2 text-xs font-bold rounded-lg text-slate-500 dark:text-slate-400 transition-all";
+        containerMeses.classList.remove('hidden');
+        containerFechas.classList.add('hidden');
+      }
+      calcularPrestaciones();
+    }
+
+    function initPrestacionesFechas() {
+      const hoy = new Date();
+      const haceUnAno = new Date();
+      haceUnAno.setFullYear(hoy.getFullYear() - 1);
+
+      document.getElementById('prestFechaSalida').value = hoy.toISOString().split('T')[0];
+      document.getElementById('prestFechaIngreso').value = haceUnAno.toISOString().split('T')[0];
+    }
+
+    function calcularPrestaciones() {
+      const salarioMensual = parseFloat(document.getElementById('prestSalario').value) || 0;
+      const preavisoOmitido = document.getElementById('chkPreavisoTrabajado').checked;
+      const vacacionesTomadas = document.getElementById('chkVacacionesTomadas').checked;
+
+      let diffAnos = 0;
+      let diffMeses = 0;
+      let diffDias = 0;
+      let totalMeses = 0;
+      let fraccionMesNavidad = 0;
+
+      if (currentPrestMode === 'meses') {
+        totalMeses = parseFloat(document.getElementById('prestMesesInput').value) || 0;
+        diffAnos = Math.floor(totalMeses / 12);
+        diffMeses = Math.floor(totalMeses % 12);
+        diffDias = Math.round((totalMeses % 1) * 30);
+        document.getElementById('resPrestTiempo').innerText = `${diffAnos} años, ${diffMeses} meses (${totalMeses} meses totales)`;
+        fraccionMesNavidad = totalMeses > 12 ? 12 : totalMeses;
+      } else {
+        const fechaIngresoVal = document.getElementById('prestFechaIngreso').value;
+        const fechaSalidaVal = document.getElementById('prestFechaSalida').value;
+
+        if (!fechaIngresoVal || !fechaSalidaVal) return;
+
+        const fIngreso = new Date(fechaIngresoVal);
+        const fSalida = new Date(fechaSalidaVal);
+
+        if (fIngreso >= fSalida) {
+          document.getElementById('resPrestTiempo').innerText = 'Fecha de ingreso debe ser anterior a fecha de salida';
+          return;
+        }
+
+        diffAnos = fSalida.getFullYear() - fIngreso.getFullYear();
+        diffMeses = fSalida.getMonth() - fIngreso.getMonth();
+        diffDias = fSalida.getDate() - fIngreso.getDate();
+
+        if (diffDias < 0) {
+          diffMeses -= 1;
+          const ultimoDiaMesPrevio = new Date(fSalida.getFullYear(), fSalida.getMonth(), 0).getDate();
+          diffDias += ultimoDiaMesPrevio;
+        }
+        if (diffMeses < 0) {
+          diffAnos -= 1;
+          diffMeses += 12;
+        }
+
+        totalMeses = (diffAnos * 12) + diffMeses + (diffDias / 30);
+        document.getElementById('resPrestTiempo').innerText = `${diffAnos} años, ${diffMeses} meses, ${diffDias} días`;
+
+        const inicioAnoSalida = new Date(fSalida.getFullYear(), 0, 1);
+        const inicioComputoNavidad = fIngreso > inicioAnoSalida ? fIngreso : inicioAnoSalida;
+        let mesesNavidad = (fSalida.getFullYear() - inicioComputoNavidad.getFullYear()) * 12 + (fSalida.getMonth() - inicioComputoNavidad.getMonth());
+        let diasNavidad = fSalida.getDate() - inicioComputoNavidad.getDate();
+        fraccionMesNavidad = mesesNavidad + (diasNavidad / 30.4167);
+        if (fraccionMesNavidad > 12) fraccionMesNavidad = 12;
+        if (fraccionMesNavidad < 0) fraccionMesNavidad = 0;
+      }
+
+      // Divisor Oficial Código de Trabajo RD: 23.83
+      const salarioDiario = salarioMensual / 23.83;
+
+      // 1. PREAVISO (Art. 76)
+      let diasPreaviso = 0;
+      if (preavisoOmitido) {
+        if (totalMeses >= 3 && totalMeses < 6) {
+          diasPreaviso = 6;
+        } else if (totalMeses >= 6 && totalMeses < 12) {
+          diasPreaviso = 13;
+        } else if (totalMeses >= 12) {
+          diasPreaviso = 28;
+        }
+      }
+
+      // 2. AUXILIO DE CESANTÍA (Art. 80)
+      let diasCesantia = 0;
+      if (totalMeses >= 3 && totalMeses < 6) {
+        diasCesantia = 6;
+      } else if (totalMeses >= 6 && totalMeses < 12) {
+        diasCesantia = 13;
+      } else if (totalMeses >= 12 && totalMeses < 60) {
+        diasCesantia = Math.floor(diffAnos) * 21;
+        if (diffMeses >= 6) diasCesantia += 21;
+        else if (diffMeses >= 3) diasCesantia += 6;
+      } else if (totalMeses >= 60) {
+        diasCesantia = Math.floor(diffAnos) * 23;
+        if (diffMeses >= 6) diasCesantia += 23;
+        else if (diffMeses >= 3) diasCesantia += 6;
+      }
+
+      // 3. VACACIONES (Art. 177 / 180)
+      let diasVacaciones = 0;
+      if (!vacacionesTomadas) {
+        if (totalMeses >= 12) {
+          diasVacaciones = (totalMeses >= 60) ? 18 : 14;
+        } else {
+          if (diffMeses === 5) diasVacaciones = 6;
+          else if (diffMeses === 6) diasVacaciones = 7;
+          else if (diffMeses === 7) diasVacaciones = 8;
+          else if (diffMeses === 8) diasVacaciones = 9;
+          else if (diffMeses === 9) diasVacaciones = 10;
+          else if (diffMeses === 10) diasVacaciones = 11;
+          else if (diffMeses >= 11) diasVacaciones = 12;
+        }
+      }
+
+      // 4. SALARIO DE NAVIDAD (Regalía Pascual - Art. 219)
+      const montoNavidad = (salarioMensual * fraccionMesNavidad) / 12;
+
+      // TOTALES
+      const montoPreaviso = diasPreaviso * salarioDiario;
+      const montoCesantia = diasCesantia * salarioDiario;
+      const montoVacaciones = diasVacaciones * salarioDiario;
+      const totalPrestaciones = montoPreaviso + montoCesantia + montoVacaciones + montoNavidad;
+
+      // ACTUALIZACIÓN DOM
+      document.getElementById('diasPreaviso').innerText = diasPreaviso;
+      document.getElementById('diasCesantia').innerText = diasCesantia;
+      document.getElementById('diasVacaciones').innerText = diasVacaciones;
+
+      document.getElementById('resPrestSalarioDiario').innerText = formatRD(salarioDiario);
+      document.getElementById('resPrestPreaviso').innerText = formatRD(montoPreaviso);
+      document.getElementById('resPrestCesantia').innerText = formatRD(montoCesantia);
+      document.getElementById('resPrestVacaciones').innerText = formatRD(montoVacaciones);
+      document.getElementById('resPrestNavidad').innerText = formatRD(montoNavidad);
+      document.getElementById('resPrestTotal').innerText = formatRD(totalPrestaciones);
+    }
+
+    // 3. CALCULADORA ITBIS & PROPINA
+    function setItbisMode(mode) {
+      currentItbisMode = mode;
+      const btnSumar = document.getElementById('btnItbisSumar');
+      const btnDesglosar = document.getElementById('btnItbisDesglosar');
+      const lblMonto = document.getElementById('lblItbisMonto');
+
+      if (mode === 'sumar') {
+        btnSumar.className = "py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white transition-all";
+        btnDesglosar.className = "py-2 text-xs font-bold rounded-lg text-slate-500 dark:text-slate-400 transition-all";
+        lblMonto.innerText = "Subtotal (Monto sin ITBIS en RD$)";
+      } else {
+        btnDesglosar.className = "py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white transition-all";
+        btnSumar.className = "py-2 text-xs font-bold rounded-lg text-slate-500 dark:text-slate-400 transition-all";
+        lblMonto.innerText = "Monto Total Factura (ITBIS Incluido en RD$)";
+      }
+      calcularITBIS();
+    }
+
+    function calcularITBIS() {
+      const inputVal = parseFloat(document.getElementById('itbisMontoInput').value) || 0;
+      const inclPropina = document.getElementById('chkPropina').checked;
+
+      let subtotal = 0;
+      let itbis = 0;
+      let propina = 0;
+      let total = 0;
+
+      if (currentItbisMode === 'sumar') {
+        subtotal = inputVal;
+        itbis = subtotal * 0.18;
+        propina = inclPropina ? (subtotal * 0.10) : 0;
+        total = subtotal + itbis + propina;
+      } else {
+        subtotal = inputVal / 1.18;
+        itbis = inputVal - subtotal;
+        propina = inclPropina ? (subtotal * 0.10) : 0;
+        total = inputVal + propina;
+      }
+
+      document.getElementById('resItbisSubtotal').innerText = formatRD(subtotal);
+      document.getElementById('resItbisMonto').innerText = formatRD(itbis);
+      document.getElementById('resItbisPropina').innerText = formatRD(propina);
+      document.getElementById('resItbisTotal').innerText = formatRD(total);
+    }
+
+    // 4. CALCULADORA PRÉSTAMOS
+    function calcularPrestamo() {
+      const monto = parseFloat(document.getElementById('prestamoMonto').value) || 0;
+      const tasaAnual = parseFloat(document.getElementById('prestamoTasa').value) || 0;
+      const plazoMeses = parseInt(document.getElementById('prestamoPlazo').value) || 1;
+
+      const i = (tasaAnual / 100) / 12;
+      let cuota = 0;
+
+      if (i > 0) {
+        cuota = monto * ( (i * Math.pow(1 + i, plazoMeses)) / (Math.pow(1 + i, plazoMeses) - 1) );
+      } else {
+        cuota = monto / plazoMeses;
+      }
+
+      const totalPagado = cuota * plazoMeses;
+      const totalIntereses = totalPagado - monto;
+
+      document.getElementById('resPrestamoCuota').innerText = formatRD(cuota);
+      document.getElementById('resPrestamoIntereses').innerText = formatRD(totalIntereses);
+      document.getElementById('resPrestamoTotal').innerText = formatRD(totalPagado);
+
+      // TABLA DE AMORTIZACIÓN GENERACIÓN
+      const tbody = document.getElementById('tablaAmortizacion');
+      tbody.innerHTML = '';
+      let saldo = monto;
+
+      const maxRows = Math.min(plazoMeses, 60);
+      document.getElementById('amortizacionInfo').innerText = `Mostrando ${maxRows} de ${plazoMeses} meses`;
+
+      for (let m = 1; m <= maxRows; m++) {
+        const interesMes = saldo * i;
+        const capitalMes = cuota - interesMes;
+        saldo = Math.max(0, saldo - capitalMes);
+
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-100/50 dark:hover:bg-slate-800/50 transition-colors";
+        tr.innerHTML = `
+          <td class="p-2 font-bold">${m}</td>
+          <td class="p-2 font-medium">${formatRD(cuota)}</td>
+          <td class="p-2 text-amber-600 dark:text-amber-400">${formatRD(interesMes)}</td>
+          <td class="p-2 text-emerald-600 dark:text-emerald-400">${formatRD(capitalMes)}</td>
+          <td class="p-2 text-slate-500">${formatRD(saldo)}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    // 5. CALCULADORA COMBUSTIBLE
+    function calcularCombustible() {
+      const km = parseFloat(document.getElementById('combDistancia').value) || 0;
+      const rendimiento = parseFloat(document.getElementById('combRendimiento').value) || 1;
+      const precioGalon = parseFloat(document.getElementById('combPrecioGalon').value) || 0;
+      const pasajeros = parseInt(document.getElementById('combPasajeros').value) || 1;
+
+      const galones = km / rendimiento;
+      const costoTotal = galones * precioGalon;
+      const costoPersona = costoTotal / pasajeros;
+
+      document.getElementById('resCombGalones').innerText = galones.toFixed(2) + ' Galones';
+      document.getElementById('resCombTotal').innerText = formatRD(costoTotal);
+      document.getElementById('resCombPorPersona').innerText = formatRD(costoPersona);
+    }
+
+    // BUSCADOR EN TIEMPO REAL
+    function handleSearch() {
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      const resultsContainer = document.getElementById('searchResults');
+      
+      if (!query) {
+        resultsContainer.classList.add('hidden');
+        return;
+      }
+
+      const filtered = tools.filter(t => 
+        t.name.toLowerCase().includes(query) || 
+        t.keywords.some(k => k.includes(query))
+      );
+
+      if (filtered.length === 0) {
+        resultsContainer.innerHTML = `<div class="p-4 text-xs text-slate-500 text-center">No se encontraron herramientas para "${query}"</div>`;
+      } else {
+        resultsContainer.innerHTML = filtered.map(t => `
+          <div onclick="switchCalc('${t.id}')" class="p-3 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer flex items-center justify-between border-b border-slate-100 dark:border-slate-800 last:border-none transition-colors">
+            <span class="text-xs font-bold text-slate-800 dark:text-slate-200">${t.name}</span>
+            <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+          </div>
+        `).join('');
+      }
+
+      resultsContainer.classList.remove('hidden');
+    }
+
+    function handleSearchMobile() {
+      const query = document.getElementById('searchInputMobile').value.toLowerCase().trim();
+      const resultsContainer = document.getElementById('searchResultsMobile');
+      
+      if (!query) {
+        resultsContainer.classList.add('hidden');
+        return;
+      }
+
+      const filtered = tools.filter(t => 
+        t.name.toLowerCase().includes(query) || 
+        t.keywords.some(k => k.includes(query))
+      );
+
+      if (filtered.length === 0) {
+        resultsContainer.innerHTML = `<div class="p-4 text-xs text-slate-500 text-center">No se encontraron resultados</div>`;
+      } else {
+        resultsContainer.innerHTML = filtered.map(t => `
+          <div onclick="switchCalc('${t.id}')" class="p-3 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer flex items-center justify-between border-b border-slate-100 dark:border-slate-800 last:border-none">
+            <span class="text-xs font-bold text-slate-800 dark:text-slate-200">${t.name}</span>
+            <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+          </div>
+        `).join('');
+      }
+
+      resultsContainer.classList.remove('hidden');
+    }
+
+    // ACCIONES DE COPIAR Y COMPARTIR POR WHATSAPP
+    function getSummaryText(type) {
+      if (type === 'salario') {
+        const bruto = document.getElementById('salarioInput').value;
+        const neto = document.getElementById('resNetoMensual').innerText;
+        const quincenal = document.getElementById('resNetoQuincenal').innerText;
+        return `📊 *Resumen Salario Neto (CalculaRD 2027)*\n\n• Salario Bruto: RD$ ${bruto}\n• Neto Mensual: ${neto}\n• Neto Quincenal: ${quincenal}\n\nCalculado en: ${window.location.href}`;
+      } else if (type === 'prestaciones') {
+        const salario = document.getElementById('prestSalario').value;
+        const tiempo = document.getElementById('resPrestTiempo').innerText;
+        const total = document.getElementById('resPrestTotal').innerText;
+        const preaviso = document.getElementById('resPrestPreaviso').innerText;
+        const cesantía = document.getElementById('resPrestCesantia').innerText;
+        return `💼 *Cálculo de Prestaciones Laborales (CalculaRD 2027)*\n\n• Salario Base: RD$ ${salario}\n• Tiempo Trabajado: ${tiempo}\n• Preaviso: ${preaviso}\n• Cesantía: ${cesantía}\n• *Total Estimado: ${total}*\n\nCalculado en: ${window.location.href}`;
+      } else if (type === 'itbis') {
+        const subtotal = document.getElementById('resItbisSubtotal').innerText;
+        const itbis = document.getElementById('resItbisMonto').innerText;
+        const propina = document.getElementById('resItbisPropina').innerText;
+        const total = document.getElementById('resItbisTotal').innerText;
+        return `🧾 *Cálculo de ITBIS y Propina (CalculaRD 2027)*\n\n• Subtotal: ${subtotal}\n• ITBIS (18%): ${itbis}\n• Propina Legal (10%): ${propina}\n• *Total a Pagar: ${total}*\n\nCalculado en: ${window.location.href}`;
+      } else if (type === 'prestamo') {
+        const monto = document.getElementById('prestamoMonto').value;
+        const cuota = document.getElementById('resPrestamoCuota').innerText;
+        const intereses = document.getElementById('resPrestamoIntereses').innerText;
+        return `🏦 *Cálculo de Préstamo (CalculaRD 2027)*\n\n• Monto: RD$ ${monto}\n• Cuota Mensual Fija: ${cuota}\n• Total Intereses: ${intereses}\n\nCalculado en: ${window.location.href}`;
+      } else if (type === 'combustible') {
+        const total = document.getElementById('resCombTotal').innerText;
+        const porPersona = document.getElementById('resCombPorPersona').innerText;
+        const pasajeros = document.getElementById('combPasajeros').value;
+        return `🚗 *Gasto de Combustible por Viaje (CalculaRD 2027)*\n\n• Costo Total Viaje: ${total}\n• Pasajeros: ${pasajeros}\n• *Costo por Persona: ${porPersona}*\n\nCalculado en: ${window.location.href}`;
+      }
+      return '';
+    }
+
+    function shareWhatsApp(type) {
+      const text = encodeURIComponent(getSummaryText(type));
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    }
+
+    function copyResult(type) {
+      const text = getSummaryText(type);
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("Resultado copiado al portapapeles");
+      }).catch(() => {
+        showToast("Error al copiar resultado");
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').innerText = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    // GESTIÓN DE MODALES
+    function openModal(id) {
+      const modal = document.getElementById(`modal-${id}`);
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(`modal-${id}`);
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      closeModal('contacto');
+      showToast("¡Mensaje enviado con éxito! Gracias por escribirnos.");
+      e.target.reset();
+    }
+
+    // INICIALIZACIÓN AL CARGAR LA PÁGINA
+    window.addEventListener('DOMContentLoaded', () => {
+      detectarEntornoAnuncios();
+      initPrestacionesFechas();
+      calcularSalario();
+      calcularPrestaciones();
+      calcularITBIS();
+      calcularPrestamo();
+      calcularCombustible();
+    });
+  </script>
+</body>
+</html>
